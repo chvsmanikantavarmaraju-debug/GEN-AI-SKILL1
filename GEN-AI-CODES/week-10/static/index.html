@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer Model Comparison</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, Segoe UI, sans-serif; }
+    body { max-width: 960px; margin: 36px auto; padding: 0 20px; color: #172033; background: #f5f7fb; }
+    h1 { margin-bottom: 8px; }
+    .intro { color: #536078; margin-top: 0; }
+    form, .panel { background: white; border: 1px solid #dce2ed; border-radius: 12px; padding: 20px; margin: 18px 0; }
+    label { display: block; font-weight: 650; margin: 14px 0 6px; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 68px; padding: 10px; border: 1px solid #bac5d6; border-radius: 7px; font: inherit; }
+    button { margin: 14px 8px 0 0; padding: 10px 15px; border: 0; border-radius: 7px; background: #2855c5; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button.secondary { background: #38455e; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #101827; color: #e5edff; border-radius: 8px; padding: 16px; min-height: 60px; }
+    .status { color: #536078; }
+  </style>
+</head>
+<body>
+  <h1>Transformer Model Comparison</h1>
+  <p class="intro">Compare BERT masked-token predictions, DistilGPT-2 continuation, and Flan-T5 answers.</p>
+
+  <form id="compare-form">
+    <label for="bert-text">BERT sentence (include [MASK])</label>
+    <textarea id="bert-text" required>The data structure that uses LIFO order is a [MASK].</textarea>
+
+    <label for="text">Question or sentence start for GPT-2 and Flan-T5</label>
+    <textarea id="text" required>Which data structure uses LIFO order?</textarea>
+
+    <label for="context">Optional context shared with the models</label>
+    <textarea id="context" placeholder="Add facts or background context"></textarea>
+
+    <button type="submit">Compare models</button>
+    <button class="secondary" id="golden-button" type="button">Run golden set</button>
+  </form>
+
+  <section class="panel">
+    <strong>Result</strong>
+    <p class="status" id="status">Ready. The first request may take longer while the models load.</p>
+    <pre id="result">Results will appear here.</pre>
+  </section>
+
+  <script>
+    const resultBox = document.getElementById("result");
+    const status = document.getElementById("status");
+
+    async function showResponse(url, options) {
+      status.textContent = "Waiting for model responses…";
+      resultBox.textContent = "Working…";
+      try {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || response.statusText);
+        resultBox.textContent = JSON.stringify(data, null, 2);
+        status.textContent = "Completed.";
+      } catch (error) {
+        status.textContent = "Request failed.";
+        resultBox.textContent = String(error);
+      }
+    }
+
+    document.getElementById("compare-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      showResponse("/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bert_text: document.getElementById("bert-text").value,
+          text: document.getElementById("text").value,
+          context: document.getElementById("context").value
+        })
+      });
+    });
+
+    document.getElementById("golden-button").addEventListener("click", () => {
+      showResponse("/golden");
+    });
+  </script>
+</body>
+</html>
