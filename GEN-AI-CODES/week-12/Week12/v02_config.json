@@ -1,0 +1,17 @@
+{
+  "release": "v0.2",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "default_generation": {
+    "greedy": true
+  },
+  "evidence": {
+    "source": "pass_rate.png (Experiment 11 sweep)",
+    "pass_rate_percent": {
+      "greedy": 70,
+      "T=0.3": 60,
+      "T=1.2": 55,
+      "T=1.2 + k=10": 50,
+      "T=1.2 + p=0.9": 50
+    }
+  }
+}
