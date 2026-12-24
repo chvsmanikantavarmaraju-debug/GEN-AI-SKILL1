@@ -1,0 +1,4 @@
+method,Hit@1_%,Hit@3_%,MRR
+TF-IDF,75.0,83.3,0.824
+BM25,75.0,83.3,0.823
+Sentence-Transformers (MiniLM),83.3,91.7,0.896
